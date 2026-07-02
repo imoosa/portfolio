@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% block title %}Family Report{% endblock %}
+{% block content %}
+<div class="app-screen">
+  <div class="report-header">
+    <button class="icon-btn" onclick="window.location='{{ url_for('dashboard') }}'">←</button>
+    <div class="report-header-title">{{ head.name }} (Family Head)</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="mf" onclick="switchTab('mf')">MF Reports</div>
+    <div class="tab" data-tab="wealth" onclick="switchTab('wealth')">Wealth Reports</div>
+    <div class="tab" data-tab="sip" onclick="switchTab('sip')">Live SIP</div>
+  </div>
+
+  <!-- MF Reports Tab Content -->
+  <div id="tab-mf" class="tab-content active">
+    <div class="content-grid">
+      <div class="grid-main">
+        <div class="section-row">
+          <span class="section-title">Family Report</span>
+          <span class="download-btn">⬇</span>
+        </div>
+
+        <div class="report-grid">
+          <div class="report-cell">
+            <div class="cell-label">Investment Cost</div>
+            <div class="cell-value">₹{{ "{:,.0f}".format(invested) }}</div>
+          </div>
+          <div class="report-cell">
+            <div class="cell-label">Current Value</div>
+            <div class="cell-value">₹{{ "{:,.0f}".format(current_value) }}</div>
+          </div>
+          <div class="report-cell">
+            <div class="cell-label">Absolute Return</div>
+            <div class="cell-value {{ 'neg' if abs_return < 0 else 'pos' }}">{{ abs_return }}%</div>
+          </div>
+          <div class="report-cell">
+            <div class="cell-label">XIRR</div>
+            <div class="cell-value {{ 'neg' if xirr < 0 else 'pos' }}">{{ xirr }}%</div>
+          </div>
+          <div class="report-cell">
+            <div class="cell-label">Div. P,R &amp; Bonus</div>
+            <div class="cell-value">₹{{ "{:,.0f}".format(div) }}</div>
+          </div>
+          <div class="report-cell">
+            <div class="cell-label">Total Profit/Loss</div>
+            <div class="cell-value {{ 'neg' if total_pl < 0 else 'pos' }}">
+              {{ "₹-{:,.0f}".format(total_pl|abs) if total_pl < 0 else "₹{:,.0f}".format(total_pl) }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-side">
+        <div class="section-row">
+          <span class="section-title">View Members Report</span>
+          <span class="member-count">Total Members: {{ members|length }}</span>
+        </div>
+
+        <div class="member-list">
+          <div class="member-list-header">
+            <span>Member</span>
+            <span>P/L</span>
+          </div>
+          {% for m in members %}
+          <a class="member-row" href="{{ url_for('member_detail', member_id=m.id) }}">
+            <div class="member-avatar avatar-{{ loop.index0 % 4 }}">{{ m.initial }}</div>
+            <div class="member-info">
+              <div class="member-name">{{ m.name }}</div>
+              <div class="member-pan">{{ m.pan }}</div>
+              <div class="member-value">₹{{ "{:,.0f}".format(m.current_value) }}</div>
+            </div>
+            <div class="member-pl {{ 'neg' if m.total_profit_loss < 0 else 'pos' }}">
+              {{ "₹-{:,.0f}".format(m.total_profit_loss|abs) if m.total_profit_loss < 0 else "₹{:,.0f}".format(m.total_profit_loss) }}
+            </div>
+            <div class="member-chevron">›</div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wealth Reports Tab Content -->
+  <div id="tab-wealth" class="tab-content">
+    <div class="section-row">
+      <span class="section-title">Wealth Reports</span>
+    </div>
+    <div class="wealth-tab-content">
+      {% if wealth_data %}
+        {% for data in wealth_data %}
+        <div class="wealth-card">
+          <div class="wealth-member">{{ data.member.name }}</div>
+          <div class="wealth-chart">
+            {% for report in data.reports %}
+            <div class="wealth-bar-wrapper">
+              <div class="wealth-year">{{ report.year }}</div>
+              <div class="wealth-bar-container">
+                <div class="wealth-bar" style="height: {{ (report.total_assets / 3000000) * 100 if report.total_assets <= 3000000 else 100 }}%;">
+                  <span class="wealth-bar-value">₹{{ "{:,.0f}".format(report.total_assets) }}</span>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-note">No wealth data available. <a href="{{ url_for('wealth_report') }}" class="report-link">Add wealth data →</a></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Live SIP Tab Content -->
+  <div id="tab-sip" class="tab-content">
+    <div class="section-row">
+      <span class="section-title">Live SIPs</span>
+      <a href="{{ url_for('live_sip') }}" class="report-link">Manage SIPs ›</a>
+    </div>
+    <div class="sip-tab-content">
+      {% if active_sips %}
+        {% for sip in active_sips %}
+        <div class="sip-card">
+          <div class="sip-header">
+            <div class="sip-fund">{{ sip.fund_name }}</div>
+            <span class="sip-status status-active">● Active</span>
+          </div>
+          <div class="sip-details">
+            <div class="sip-detail">
+              <span class="sip-detail-label">Amount</span>
+              <span class="sip-detail-value">₹{{ "{:,.0f}".format(sip.amount) }}</span>
+            </div>
+            <div class="sip-detail">
+              <span class="sip-detail-label">Frequency</span>
+              <span class="sip-detail-value">{{ sip.frequency }}</span>
+            </div>
+            <div class="sip-detail">
+              <span class="sip-detail-label">Next Date</span>
+              <span class="sip-detail-value">{{ sip.next_date.strftime('%d %b %Y') }}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-note">No active SIPs. <a href="{{ url_for('live_sip') }}" class="report-link">Start a SIP →</a></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="version-footer">Version: 1.0.3</div>
+</div>
+
+<style>
+/* Tab Content Styles */
+.tab-content {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Wealth Tab Styles */
+.wealth-tab-content {
+  margin-top: 8px;
+}
+
+.wealth-card {
+  background: rgba(255,255,255,0.05);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.wealth-member {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.wealth-chart {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  height: 150px;
+  padding: 8px 0;
+}
+
+.wealth-bar-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+.wealth-year {
+  font-size: 10px;
+  color: rgba(255,255,255,0.4);
+}
+
+.wealth-bar-container {
+  height: 120px;
+  width: 40px;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(255,255,255,0.03);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+.wealth-bar {
+  width: 100%;
+  background: linear-gradient(180deg, #f6d365, #fda085);
+  border-radius: 8px;
+  transition: height 0.5s ease;
+  position: relative;
+  min-height: 4px;
+}
+
+.wealth-bar-value {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px;
+  color: rgba(255,255,255,0.6);
+  white-space: nowrap;
+}
+
+/* SIP Tab Styles */
+.sip-tab-content {
+  margin-top: 8px;
+}
+
+.sip-card {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+.sip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.sip-fund {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sip-status {
+  font-size: 10px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.sip-status.status-active {
+  background: rgba(74, 222, 128, 0.15);
+  color: #4ade80;
+}
+
+.sip-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sip-detail {
+  text-align: center;
+}
+
+.sip-detail-label {
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+  display: block;
+}
+
+.sip-detail-value {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Tab click styling */
+.tab {
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab:hover {
+  background: rgba(255,255,255,0.08);
+}
+</style>
+
+<script>
+function switchTab(tabName) {
+  // Update tab buttons
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.classList.remove('active');
+    if (tab.dataset.tab === tabName) {
+      tab.classList.add('active');
+    }
+  });
+
+  // Update tab content
+  document.querySelectorAll('.tab-content').forEach(content => {
+    content.classList.remove('active');
+  });
+  document.getElementById('tab-' + tabName).classList.add('active');
+}
+</script>
+{% endblock %}

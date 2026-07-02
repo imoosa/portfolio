@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Neptune Wealth - Home{% endblock %}
+{% block content %}
+<div class="app-screen">
+
+  <div class="top-bar">
+    <button class="icon-btn" onclick="window.location='{{ url_for('menu') }}'">☰</button>
+    <div class="brand">
+      <div class="brand-text">
+        <div class="brand-name">Sakarwala Associate</div>
+        <div class="brand-tag">Unearthing Opportunities</div>
+      </div>
+    </div>
+    <button class="icon-btn">🔔</button>
+  </div>
+
+  <div class="metal-ticker">
+    <div class="metal-item">
+      <span class="metal-label">GOLD</span>
+      <span class="metal-rate">₹{{ "%.0f"|format(gold.rate) }}</span>
+      <span class="metal-change up">▲{{ "%.2f"|format(gold.change) }}({{ gold.change_pct }}%)</span>
+    </div>
+    <div class="metal-divider"></div>
+    <div class="metal-item">
+      <span class="metal-label">SILVER</span>
+      <span class="metal-rate">₹{{ "%.0f"|format(silver.rate) }}</span>
+      <span class="metal-change up">▲{{ "%.2f"|format(silver.change) }}({{ silver.change_pct }}%)</span>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div class="grid-main">
+      <div class="hero-card">
+        <div class="hero-brand">Sakarwala Associate</div>
+        <div class="hero-tag">Unearthing Opportunities</div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-card-header">
+          <span class="report-title">📊 Family MF Report</span>
+          <a href="{{ url_for('family_report') }}" class="report-link">Report ›</a>
+        </div>
+        <hr>
+        <div class="current-value-block">
+          <div class="cv-label">Current Value</div>
+          <div class="cv-amount">₹{{ "{:,.0f}".format(current_value) }}</div>
+          <div class="cv-day-change">Day Change: <span class="neg">▼₹{{ "{:,.2f}".format(day_change|abs) }} ({{ day_change_pct }}%)</span></div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-icon">🏦</div>
+            <div class="stat-label">Invested</div>
+            <div class="stat-value">₹{{ "{:,.0f}".format(invested) }}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">📊</div>
+            <div class="stat-label">Total P/L</div>
+            <div class="stat-value {{ 'neg' if total_pl < 0 else 'pos' }}">
+              {{ "₹-{:,.0f}".format(total_pl|abs) if total_pl < 0 else "₹{:,.0f}".format(total_pl) }}
+            </div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">💰</div>
+            <div class="stat-label">Abs. Return</div>
+            <div class="stat-value">{{ abs_return }}%</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-label">XIRR</div>
+            <div class="stat-value">{{ xirr }}%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-side">
+      <div class="quick-actions">
+        <div class="quick-action" onclick="window.location='{{ url_for('family_report') }}'">
+          <span class="qa-icon">👨‍👩‍👧‍👦</span>
+          <span class="qa-label">Family View</span>
+        </div>
+        <div class="quick-action" onclick="window.location='{{ url_for('wealth_report') }}'">
+          <span class="qa-icon">📈</span>
+          <span class="qa-label">Wealth Report</span>
+        </div>
+        <div class="quick-action" onclick="window.location='{{ url_for('live_sip') }}'">
+          <span class="qa-icon">🔄</span>
+          <span class="qa-label">Live SIP</span>
+        </div>
+        <div class="quick-action" onclick="window.location='{{ url_for('transact') }}'">
+          <span class="qa-icon">💸</span>
+          <span class="qa-label">Transact</span>
+        </div>
+      </div>
+
+      {% if recent_transactions %}
+      <div class="recent-transactions">
+        <div class="section-row">
+          <span class="section-title">Recent Transactions</span>
+          <a href="{{ url_for('transact') }}" class="report-link">View All ›</a>
+        </div>
+        {% for t in recent_transactions %}
+        <div class="transaction-item">
+          <div class="transaction-info">
+            <div class="transaction-type {{ t.type.lower() }}">{{ t.type }}</div>
+            <div class="transaction-fund">{{ t.fund_name }}</div>
+          </div>
+          <div class="transaction-amount">₹{{ "{:,.0f}".format(t.amount) }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item active">
+    <span class="nav-icon">🏠</span><span>Home</span>
+  </div>
+  <div class="nav-item" onclick="window.location='{{ url_for('family_report') }}'">
+    <span class="nav-icon">💼</span><span>Portfolio</span>
+  </div>
+  <div class="nav-item" onclick="window.location='{{ url_for('transact') }}'">
+    <span class="nav-icon">💸</span><span>Transact</span>
+  </div>
+  <div class="nav-item" onclick="window.location='{{ url_for('wealth_report') }}'">
+    <span class="nav-icon">📈</span><span>Wealth</span>
+  </div>
+  <div class="nav-item" onclick="window.location='{{ url_for('menu') }}'">
+    <span class="nav-icon">☰</span><span>More</span>
+  </div>
+</div>
+{% endblock %}

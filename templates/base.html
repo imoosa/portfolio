@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<title>{% block title %}Neptune Wealth{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+{% set noauth_pages = ['signin', 'signup', 'signup_sent', 'pin_screen'] %}
+{% set show_sidebar = request.endpoint not in noauth_pages %}
+<div class="app-container {{ 'has-sidebar' if show_sidebar }}">
+  {% if show_sidebar %}
+  <div class="desktop-sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-name">Sakarwala Associate</div>
+      <div class="sidebar-brand-tag">Unearthing Opportunities</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="sidebar-nav-item {{ 'active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}">
+        <span class="sidebar-nav-icon">🏠</span><span>Home</span>
+      </a>
+      <a class="sidebar-nav-item {{ 'active' if request.endpoint == 'family_report' }}" href="{{ url_for('family_report') }}">
+        <span class="sidebar-nav-icon">💼</span><span>Portfolio</span>
+      </a>
+      <a class="sidebar-nav-item {{ 'active' if request.endpoint == 'transact' }}" href="{{ url_for('transact') }}">
+        <span class="sidebar-nav-icon">💸</span><span>Transact</span>
+      </a>
+      <a class="sidebar-nav-item {{ 'active' if request.endpoint == 'wealth_report' }}" href="{{ url_for('wealth_report') }}">
+        <span class="sidebar-nav-icon">📈</span><span>Wealth</span>
+      </a>
+      <a class="sidebar-nav-item {{ 'active' if request.endpoint == 'live_sip' }}" href="{{ url_for('live_sip') }}">
+        <span class="sidebar-nav-icon">🔄</span><span>Live SIP</span>
+      </a>
+      <a class="sidebar-nav-item {{ 'active' if request.endpoint == 'menu' }}" href="{{ url_for('menu') }}">
+        <span class="sidebar-nav-icon">☰</span><span>More</span>
+      </a>
+    </nav>
+    <a class="sidebar-nav-item sidebar-logout" href="{{ url_for('logout') }}">
+      <span class="sidebar-nav-icon">⏻</span><span>Logout</span>
+    </a>
+  </div>
+  {% endif %}
+
+  <div class="phone-shell">
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <span>●●●●</span>
+        <span>📶</span>
+        <span>🔋</span>
+      </div>
+    </div>
+    {% block content %}{% endblock %}
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

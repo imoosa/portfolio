@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<div class="menu-screen">
+  <button class="icon-btn close-btn" onclick="window.location='{{ url_for('dashboard') }}'">✕</button>
+  <img src="{{ url_for('static', filename='img/logo.svg') }}" class="menu-logo" alt="logo">
+  <div class="menu-tag">AMFI-Registered Mutual Fund Distributor</div>
+
+  <div class="menu-user">
+    <div class="menu-avatar">M</div>
+    <div>
+      <div class="menu-user-name">{{ user.name }}</div>
+      <div class="menu-user-login">Last login on {{ user.last_login.strftime('%a %b %d %Y %H:%M') }}</div>
+    </div>
+  </div>
+
+  <div class="menu-list">
+    <a class="menu-row" href="{{ url_for('dashboard') }}">🏠 Home</a>
+    <a class="menu-row" href="#">❓ Help</a>
+    <a class="menu-row" href="#">🪪 About Us</a>
+    <a class="menu-row" href="#">✉️ Contact Us</a>
+    <a class="menu-row" href="#">⭐ Rate Us</a>
+    <a class="menu-row" href="#">➤ Share</a>
+    <a class="menu-row" href="#">⚙️ Settings</a>
+    <a class="menu-row" href="#">✅ Check for Updates</a>
+    <a class="menu-row logout" href="{{ url_for('logout') }}">⏻ Logout</a>
+  </div>
+
+  <div class="menu-social">
+    <span>📘</span><span>📷</span><span>𝕏</span><span>in</span>
+  </div>
+  <div class="menu-version">App Version 1.0.3</div>
+</div>
+{% endblock %}

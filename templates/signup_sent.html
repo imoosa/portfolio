@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}PIN Sent{% endblock %}
+{% block content %}
+<div class="pin-screen">
+  <h1 class="pin-title">PIN sent to {{ contact }}</h1>
+  <p>For this demo, your PIN is <strong>1234</strong>.</p>
+  <button class="link-btn" onclick="window.location='{{ url_for('pin_screen') }}'">Continue to Login</button>
+</div>
+{% endblock %}

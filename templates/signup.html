@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<div class="pin-screen">
+  <h1 class="pin-title">Create your account</h1>
+  <form method="POST" class="signup-form">
+    <input type="text" name="name" placeholder="Full Name" required class="signup-input">
+    <input type="text" name="contact" placeholder="Mobile Number or Email" required class="signup-input">
+    <button type="submit" class="link-btn" style="margin-top:20px;">Continue</button>
+  </form>
+</div>
+{% endblock %}

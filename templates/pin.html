@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Verify PIN{% endblock %}
+{% block content %}
+<div class="pin-screen">
+  <h1 class="pin-title">Verify 4-digit security PIN</h1>
+
+  <div class="pin-boxes">
+    <input type="text" maxlength="1" class="pin-box" readonly>
+    <input type="text" maxlength="1" class="pin-box" readonly>
+    <input type="text" maxlength="1" class="pin-box" readonly>
+    <input type="text" maxlength="1" class="pin-box" readonly>
+  </div>
+
+  <button class="link-btn face-id-btn" onclick="alert('Face ID is not available in this demo.')">Use Face ID</button>
+  <button class="link-btn forgot-btn" onclick="alert('Demo PIN is 1234')">Forgot PIN?</button>
+
+  <p class="pin-error" id="pinError"></p>
+
+  <div class="keypad">
+    <button class="key" data-key="1">1</button>
+    <button class="key" data-key="2">2</button>
+    <button class="key" data-key="3">3</button>
+    <button class="key" data-key="4">4</button>
+    <button class="key" data-key="5">5</button>
+    <button class="key" data-key="6">6</button>
+    <button class="key" data-key="7">7</button>
+    <button class="key" data-key="8">8</button>
+    <button class="key" data-key="9">9</button>
+    <button class="key key-empty"></button>
+    <button class="key" data-key="0">0</button>
+    <button class="key key-del" id="delKey">DEL</button>
+  </div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', initPinScreen);
+</script>
+{% endblock %}

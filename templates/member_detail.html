@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ member.name }}{% endblock %}
+{% block content %}
+<div class="app-screen">
+  <div class="report-header">
+    <button class="icon-btn" onclick="window.location='{{ url_for('family_report') }}'">←</button>
+    <div class="report-header-title">{{ member.name }}</div>
+  </div>
+
+  <div class="content-grid">
+    <div class="grid-main">
+      <div class="report-grid">
+        <div class="report-cell">
+          <div class="cell-label">Investment Cost</div>
+          <div class="cell-value">₹{{ "{:,.0f}".format(member.investment_cost) }}</div>
+        </div>
+        <div class="report-cell">
+          <div class="cell-label">Current Value</div>
+          <div class="cell-value">₹{{ "{:,.0f}".format(member.current_value) }}</div>
+        </div>
+        <div class="report-cell">
+          <div class="cell-label">Absolute Return</div>
+          <div class="cell-value {{ 'neg' if member.absolute_return < 0 else 'pos' }}">{{ member.absolute_return }}%</div>
+        </div>
+        <div class="report-cell">
+          <div class="cell-label">XIRR</div>
+          <div class="cell-value {{ 'neg' if member.xirr < 0 else 'pos' }}">{{ member.xirr }}%</div>
+        </div>
+        <div class="report-cell">
+          <div class="cell-label">Div. P,R &amp; Bonus</div>
+          <div class="cell-value">₹{{ "{:,.0f}".format(member.div_pr_bonus) }}</div>
+        </div>
+        <div class="report-cell">
+          <div class="cell-label">Total Profit/Loss</div>
+          <div class="cell-value {{ 'neg' if member.total_profit_loss < 0 else 'pos' }}">
+            {{ "₹-{:,.0f}".format(member.total_profit_loss|abs) if member.total_profit_loss < 0 else "₹{:,.0f}".format(member.total_profit_loss) }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-side">
+      {% if holdings %}
+      <div class="holdings-section">
+        <h3 class="holdings-title">Fund Holdings</h3>
+        {% for h in holdings %}
+        <div class="holding-item">
+          <div class="holding-name">{{ h.fund_name }}</div>
+          <div class="holding-details">
+            <span>Units: {{ h.units }}</span>
+            <span>NAV: ₹{{ h.nav }}</span>
+          </div>
+          <div class="holding-values">
+            <span>Invested: ₹{{ "{:,.0f}".format(h.invested_value) }}</span>
+            <span class="holding-current">Current: ₹{{ "{:,.0f}".format(h.current_value) }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-note">No fund holdings available for this member.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Wealth Report{% endblock %}
+{% block content %}
+<div class="app-screen">
+  <div class="report-header">
+    <button class="icon-btn" onclick="window.location='{{ url_for('dashboard') }}'">←</button>
+    <div class="report-header-title">📈 Wealth Report</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab" onclick="window.location='{{ url_for('family_report') }}'">MF Reports</div>
+    <div class="tab active">Wealth Reports</div>
+    <div class="tab" onclick="window.location='{{ url_for('live_sip') }}'">Live SIP</div>
+  </div>
+
+  <div class="content-grid">
+    <div class="grid-main">
+      {% if wealth_data %}
+        {% for data in wealth_data %}
+        <div class="wealth-card">
+          <div class="wealth-member">{{ data.member.name }}</div>
+          <div class="wealth-chart">
+            {% for report in data.reports %}
+            <div class="wealth-bar-wrapper">
+              <div class="wealth-year">{{ report.year }}</div>
+              <div class="wealth-bar-container">
+                <div class="wealth-bar" style="height: {{ (report.total_assets / 3000000) * 100 }}%;">
+                  <span class="wealth-bar-value">₹{{ "{:,.0f}".format(report.total_assets) }}</span>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-note">No wealth data available yet.</div>
+      {% endif %}
+    </div>
+
+    <div class="grid-side">
+      <div class="wealth-summary">
+        <h3>Wealth Summary</h3>
+        {% if all_reports %}
+        <div class="summary-grid">
+          <div class="summary-item">
+            <div class="summary-label">Latest Total Assets</div>
+            <div class="summary-value">₹{{ "{:,.0f}".format(all_reports[-1].total_assets) }}</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Total Investments</div>
+            <div class="summary-value">₹{{ "{:,.0f}".format(all_reports[-1].investments) }}</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Savings</div>
+            <div class="summary-value">₹{{ "{:,.0f}".format(all_reports[-1].savings) }}</div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.wealth-card {
+  background: rgba(255,255,255,0.05);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.wealth-member {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.wealth-chart {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  height: 150px;
+  padding: 8px 0;
+}
+
+.wealth-bar-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+.wealth-year {
+  font-size: 10px;
+  color: rgba(255,255,255,0.4);
+}
+
+.wealth-bar-container {
+  height: 120px;
+  width: 40px;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(255,255,255,0.03);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+.wealth-bar {
+  width: 100%;
+  background: linear-gradient(180deg, #f6d365, #fda085);
+  border-radius: 8px;
+  transition: height 0.5s ease;
+  position: relative;
+  min-height: 4px;
+}
+
+.wealth-bar-value {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px;
+  color: rgba(255,255,255,0.6);
+  white-space: nowrap;
+}
+
+.wealth-summary {
+  background: rgba(255,255,255,0.03);
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 8px;
+}
+
+.wealth-summary h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.summary-item {
+  text-align: center;
+}
+
+.summary-label {
+  font-size: 9px;
+  color: rgba(255,255,255,0.4);
+}
+
+.summary-value {
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+</style>
+{% endblock %}
