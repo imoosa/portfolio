@@ -1,14 +1,110 @@
 {% extends "base.html" %}
-{% block title %}Neptune Wealth - Home{% endblock %}
+{% block title %}MZ Advisory - Home{% endblock %}
 {% block content %}
 <div class="app-screen">
+<!-- Sync Controls -->
+<div class="sync-controls">
+    <button class="sync-btn" onclick="fetchAllData()">🔄 Fetch All Data from BSE</button>
+    <button class="sync-btn" onclick="fetchClients()">📋 Fetch Clients</button>
+    <button class="sync-btn" onclick="fetchSIPs()">🔄 Fetch SIPs</button>
+    <button class="sync-btn" onclick="fetchNAV()">📊 Fetch NAV</button>
+</div>
 
+<div id="syncStatus" class="sync-status"></div>
+
+<script>
+function fetchAllData() {
+    const status = document.getElementById('syncStatus');
+    status.innerHTML = '⏳ Fetching all data from BSE API...';
+    
+    fetch('/api/fetch/all', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            status.innerHTML = `✅ ${data.message}`;
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            status.innerHTML = `❌ ${data.message}`;
+        }
+    })
+    .catch(err => {
+        status.innerHTML = `❌ Error: ${err.message}`;
+    });
+}
+
+function fetchClients() {
+    const status = document.getElementById('syncStatus');
+    status.innerHTML = '⏳ Fetching clients from BSE API...';
+    
+    fetch('/api/fetch/clients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            status.innerHTML = `✅ ${data.message}`;
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            status.innerHTML = `❌ ${data.message}`;
+        }
+    })
+    .catch(err => {
+        status.innerHTML = `❌ Error: ${err.message}`;
+    });
+}
+
+function fetchSIPs() {
+    const status = document.getElementById('syncStatus');
+    status.innerHTML = '⏳ Fetching SIPs from BSE API...';
+    
+    fetch('/api/fetch/sips', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            status.innerHTML = `✅ ${data.message}`;
+        } else {
+            status.innerHTML = `❌ ${data.message}`;
+        }
+    })
+    .catch(err => {
+        status.innerHTML = `❌ Error: ${err.message}`;
+    });
+}
+
+function fetchNAV() {
+    const status = document.getElementById('syncStatus');
+    status.innerHTML = '⏳ Fetching NAV data from BSE API...';
+    
+    fetch('/api/fetch/nav', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            status.innerHTML = `✅ ${data.message}`;
+        } else {
+            status.innerHTML = `❌ ${data.message}`;
+        }
+    })
+    .catch(err => {
+        status.innerHTML = `❌ Error: ${err.message}`;
+    });
+}
+</script>
   <div class="top-bar">
     <button class="icon-btn" onclick="window.location='{{ url_for('menu') }}'">☰</button>
     <div class="brand">
       <div class="brand-text">
-        <div class="brand-name">Sakarwala Associate</div>
-        <div class="brand-tag">Unearthing Opportunities</div>
+        <div class="brand-name">MZ Advisory</div>
+        <div class="brand-tag">Think Investment, Think MZ</div>
       </div>
     </div>
     <button class="icon-btn">🔔</button>
@@ -31,8 +127,8 @@
   <div class="content-grid">
     <div class="grid-main">
       <div class="hero-card">
-        <div class="hero-brand">Sakarwala Associate</div>
-        <div class="hero-tag">Unearthing Opportunities</div>
+        <div class="hero-brand">MZ Advisory</div>
+        <div class="hero-tag">Think Investment, Think MZ</div>
       </div>
 
       <div class="report-card">

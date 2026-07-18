@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Client Login - MZ Advisory{% endblock %}
+{% block content %}
+<div class="auth-screen client-login">
+  <div class="auth-header">
+    <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="MZ Advisory" class="brand-logo">
+    <h1 class="auth-title">Client Portfolio Access</h1>
+    <p class="auth-subtitle">Enter your Client Code to view your portfolio</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash-message flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" class="auth-form">
+    <div class="form-group">
+      <label>Client Code</label>
+      <input type="text" name="client_code" placeholder="Enter your Client Code (e.g., MZ001)" required class="auth-input" style="text-transform: uppercase;">
+    </div>
+    <div class="form-group">
+      <label>PAN (Optional)</label>
+      <input type="text" name="pan" placeholder="Enter PAN for verification" class="auth-input" style="text-transform: uppercase;">
+    </div>
+    <button type="submit" class="auth-btn">View Portfolio →</button>
+  </form>
+
+  <div class="auth-footer">
+    <p>Don't have a Client Code? <a href="#" onclick="alert('Please contact your relationship manager.')">Contact Support</a></p>
+    <p class="demo-hint">Demo Client Codes: MZ001, MZ002, MZ003</p>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Sign In{% endblock %}
+{% block title %}Sign In - MZ Advisory{% endblock %}
 {% block content %}
 <div class="auth-screen">
   <div class="auth-header">
-    <h1 class="auth-title">Welcome Back</h1>
-    <p class="auth-subtitle">Sign in to access your portfolio</p>
+    <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="MZ Advisory" class="brand-logo">
+    <h1 class="auth-title">Welcome to MZ Advisory</h1>
+    <p class="auth-subtitle">Think Investment, Think MZ</p>
   </div>
 
   {% with messages = get_flashed_messages(with_categories=true) %}
@@ -15,21 +16,89 @@
     {% endif %}
   {% endwith %}
 
-  <form method="POST" class="auth-form">
-    <input type="email" name="email" placeholder="Email Address" required class="auth-input">
-    <input type="password" name="password" placeholder="Password" required class="auth-input">
-    <div class="auth-options">
-      <label class="checkbox-label">
-        <input type="checkbox" name="remember"> Remember me
-      </label>
-      <a href="#" class="forgot-link">Forgot Password?</a>
+  <!-- Two Login Options -->
+  <div class="login-options">
+    <div class="login-option admin-login" onclick="switchLogin('admin')" id="adminOption">
+      <div class="option-icon">👨‍💼</div>
+      <div class="option-title">Advisor Login</div>
+      <div class="option-desc">Manage clients, portfolios, and transactions</div>
     </div>
-    <button type="submit" class="auth-btn">Sign In →</button>
-  </form>
+    <div class="login-option client-login" onclick="switchLogin('client')" id="clientOption">
+      <div class="option-icon">👤</div>
+      <div class="option-title">Client Login</div>
+      <div class="option-desc">View your portfolio and investments</div>
+    </div>
+  </div>
 
-  <div class="auth-footer">
-    <p>Demo credentials: Any email / Password: <strong>demo123</strong></p>
-    <p>Don't have an account? <a href="{{ url_for('signup') }}" class="auth-link">Sign Up</a></p>
+  <!-- Admin Login Form -->
+  <div id="adminForm" class="login-form active">
+    <form method="POST" action="{{ url_for('signin') }}">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="Enter your email" required class="auth-input">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required class="auth-input">
+      </div>
+      <div class="auth-options">
+        <label class="checkbox-label">
+          <input type="checkbox" name="remember"> Remember me
+        </label>
+        <a href="#" class="forgot-link">Forgot Password?</a>
+      </div>
+      <button type="submit" class="auth-btn">Sign In as Advisor →</button>
+    </form>
+    <div class="auth-footer">
+      <p>Demo: Any email / Password: <strong>demo123</strong></p>
+    </div>
+  </div>
+
+  <!-- Client Login Form -->
+  <div id="clientForm" class="login-form">
+    <form method="POST" action="{{ url_for('client_login') }}">
+      <div class="form-group">
+        <label>Client Code</label>
+        <input type="text" name="client_code" placeholder="Enter your Client Code (e.g., MZ001)" required class="auth-input" style="text-transform: uppercase;">
+        <div class="input-hint">Your Client Code is provided by your relationship manager</div>
+      </div>
+      <div class="form-group">
+        <label>PAN (Optional - for verification)</label>
+        <input type="text" name="pan" placeholder="Enter PAN for additional verification" class="auth-input" style="text-transform: uppercase;">
+      </div>
+      <button type="submit" class="auth-btn client-btn">View Portfolio →</button>
+    </form>
+    <div class="auth-footer">
+      <p>Demo Client Codes: <strong>MZ001</strong>, <strong>MZ002</strong>, <strong>MZ003</strong></p>
+      <p>Need a Client Code? <a href="#" onclick="alert('Please contact your relationship manager.')">Contact Support</a></p>
+    </div>
+  </div>
+
+  <div class="register-link">
+    New user? <a href="{{ url_for('signup') }}" class="auth-link">Create Account</a>
   </div>
 </div>
+
+
+<script>
+function switchLogin(type) {
+  // Update active states
+  document.getElementById('adminOption').classList.remove('active');
+  document.getElementById('clientOption').classList.remove('active');
+  document.getElementById(type + 'Option').classList.add('active');
+  
+  // Show/hide forms
+  document.getElementById('adminForm').classList.remove('active');
+  document.getElementById('clientForm').classList.remove('active');
+  document.getElementById(type + 'Form').classList.add('active');
+}
+
+// Check for client code in URL parameter
+document.addEventListener('DOMContentLoaded', function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('type') === 'client') {
+    switchLogin('client');
+  }
+});
+</script>
 {% endblock %}

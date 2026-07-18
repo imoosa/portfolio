@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}{{ member.name }} - Portfolio{% endblock %}
+{% block content %}
+<div class="app-screen client-portfolio">
+  <!-- Client Header -->
+  <div class="client-header">
+    <button class="icon-btn" onclick="window.location='{{ url_for('client_login') }}'">←</button>
+    <div class="client-info">
+      <div class="client-name">{{ member.name }}</div>
+      <div class="client-details">
+        <span>Client Code: {{ member.client_code }}</span>
+        <span>|</span>
+        <span>PAN: {{ member.pan }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portfolio Summary -->
+  <div class="portfolio-summary">
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">Total Invested</div>
+        <div class="summary-value">₹{{ "{:,.0f}".format(member.investment_cost) }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Current Value</div>
+        <div class="summary-value">₹{{ "{:,.0f}".format(member.current_value) }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Total P&L</div>
+        <div class="summary-value {{ 'pos' if member.total_profit_loss >= 0 else 'neg' }}">
+          {{ "₹-{:,.0f}".format(member.total_profit_loss|abs) if member.total_profit_loss < 0 else "₹{:,.0f}".format(member.total_profit_loss) }}
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">XIRR</div>
+        <div class="summary-value {{ 'pos' if member.xirr >= 0 else 'neg' }}">{{ member.xirr }}%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Holdings Section -->
+  <div class="holdings-section">
+    <div class="section-header">
+      <span class="section-title">📊 Your Holdings</span>
+      <span class="holdings-count">{{ holdings|length }} schemes</span>
+    </div>
+    
+    {% if holdings %}
+      {% for holding in holdings %}
+      <div class="holding-card">
+        <div class="holding-header">
+          <div class="holding-name">{{ holding.fund_name }}</div>
+          <div class="holding-rating">
+            {% if holding.rating %}
+            <span class="stars">{{ holding.rating }}</span>
+            {% endif %}
+          </div>
+        </div>
+        
+        <div class="holding-meta">
+          <span class="holding-category">{{ holding.scheme_category or 'Mutual Fund' }}</span>
+          <span class="holding-folio">Folio: {{ holding.folio_no or 'N/A' }}</span>
+        </div>
+        
+        <div class="holding-details">
+          <div class="holding-row">
+            <span class="label">Latest NAV</span>
+            <span class="value">₹{{ "%.2f"|format(holding.latest_nav or holding.nav) }}</span>
+          </div>
+          
+          <div class="holding-grid">
+            <div class="holding-item">
+              <span class="label">Total Units</span>
+              <span class="value">{{ "%.2f"|format(holding.units) }}</span>
+            </div>
+            <div class="holding-item">
+              <span class="label">Invested Value</span>
+              <span class="value">₹{{ "{:,.0f}".format(holding.invested_value) }}</span>
+            </div>
+            <div class="holding-item">
+              <span class="label">Current Value</span>
+              <span class="value">₹{{ "{:,.0f}".format(holding.current_value) }}</span>
+            </div>
+          </div>
+          
+          <div class="holding-returns">
+            <div class="return-item">
+              <span class="label">1 Month</span>
+              <span class="value {{ 'pos' if holding.returns_1m and holding.returns_1m > 0 else 'neg' }}">
+                {% if holding.returns_1m %}{{ "%.2f"|format(holding.returns_1m) }}%{% else %}N/A{% endif %}
+              </span>
+            </div>
+            <div class="return-item">
+              <span class="label">1 Year</span>
+              <span class="value {{ 'pos' if holding.returns_1y and holding.returns_1y > 0 else 'neg' }}">
+                {% if holding.returns_1y %}{{ "%.2f"|format(holding.returns_1y) }}%{% else %}N/A{% endif %}
+              </span>
+            </div>
+            <div class="return-item">
+              <span class="label">3 Years</span>
+              <span class="value {{ 'pos' if holding.returns_3y and holding.returns_3y > 0 else 'neg' }}">
+                {% if holding.returns_3y %}{{ "%.2f"|format(holding.returns_3y) }}%{% else %}N/A{% endif %}
+              </span>
+            </div>
+            <div class="return-item">
+              <span class="label">5 Years</span>
+              <span class="value {{ 'pos' if holding.returns_5y and holding.returns_5y > 0 else 'neg' }}">
+                {% if holding.returns_5y %}{{ "%.2f"|format(holding.returns_5y) }}%{% else %}N/A{% endif %}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-icon">📭</span>
+        <p>No holdings found for this client.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Recent Transactions -->
+  <div class="transactions-section">
+    <div class="section-header">
+      <span class="section-title">💳 Recent Transactions</span>
+      <a href="#" class="view-all" onclick="toggleTransactions()">View All ›</a>
+    </div>
+    
+    <div class="transactions-list" id="transactionsList">
+      {% for transaction in transactions[:5] %}
+      <div class="transaction-item">
+        <div class="transaction-left">
+          <div class="transaction-type {{ transaction.type.lower() }}">{{ transaction.type }}</div>
+          <div class="transaction-fund">{{ transaction.fund_name[:40] }}{% if transaction.fund_name|length > 40 %}...{% endif %}</div>
+          {% if transaction.placed_at %}
+          <div class="transaction-date">{{ transaction.placed_at.strftime('%d %b %Y %I:%M %p') }}</div>
+          {% endif %}
+          {% if transaction.bse_order_id %}
+          <div class="transaction-order">Order: {{ transaction.bse_order_id }}</div>
+          {% endif %}
+        </div>
+        <div class="transaction-right">
+          <div class="transaction-amount">₹{{ "{:,.0f}".format(transaction.amount) }}</div>
+          <div class="transaction-folio">Folio: {{ transaction.folio_no or 'N/A' }}</div>
+        </div>
+      </div>
+      {% endfor %}
+      
+      {% if transactions|length > 5 %}
+      <div id="moreTransactions" style="display: none;">
+        {% for transaction in transactions[5:] %}
+        <div class="transaction-item">
+          <div class="transaction-left">
+            <div class="transaction-type {{ transaction.type.lower() }}">{{ transaction.type }}</div>
+            <div class="transaction-fund">{{ transaction.fund_name[:40] }}{% if transaction.fund_name|length > 40 %}...{% endif %}</div>
+            {% if transaction.placed_at %}
+            <div class="transaction-date">{{ transaction.placed_at.strftime('%d %b %Y %I:%M %p') }}</div>
+            {% endif %}
+          </div>
+          <div class="transaction-right">
+            <div class="transaction-amount">₹{{ "{:,.0f}".format(transaction.amount) }}</div>
+            <div class="transaction-folio">Folio: {{ transaction.folio_no or 'N/A' }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Active SIPs -->
+  <div class="sips-section">
+    <div class="section-header">
+      <span class="section-title">🔄 Active SIPs</span>
+    </div>
+    
+    {% if sips %}
+      {% for sip in sips %}
+      <div class="sip-card">
+        <div class="sip-header">
+          <div class="sip-fund">{{ sip.fund_name }}</div>
+          <span class="sip-status status-active">● Active</span>
+        </div>
+        <div class="sip-details">
+          <div class="sip-detail">
+            <span class="sip-detail-label">Amount</span>
+            <span class="sip-detail-value">₹{{ "{:,.0f}".format(sip.amount) }}</span>
+          </div>
+          <div class="sip-detail">
+            <span class="sip-detail-label">Frequency</span>
+            <span class="sip-detail-value">{{ sip.frequency }}</span>
+          </div>
+          <div class="sip-detail">
+            <span class="sip-detail-label">Next Date</span>
+            <span class="sip-detail-value">{{ sip.next_date.strftime('%d %b %Y') }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-icon">🔄</span>
+        <p>No active SIPs.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Last Updated -->
+  <div class="last-updated">
+    <span>📅 Portfolio last updated: {{ last_updated or 'Today' }}</span>
+    <button class="refresh-btn" onclick="refreshPortfolio()">🔄 Refresh</button>
+  </div>
+</div>
+
+
+<script>
+function toggleTransactions() {
+  const more = document.getElementById('moreTransactions');
+  if (more) {
+    if (more.style.display === 'none') {
+      more.style.display = 'block';
+      event.target.textContent = 'Show Less ›';
+    } else {
+      more.style.display = 'none';
+      event.target.textContent = 'View All ›';
+    }
+  }
+}
+
+function refreshPortfolio() {
+  const btn = event.target;
+  btn.textContent = '⏳ Refreshing...';
+  btn.disabled = true;
+  
+  // Simulate refresh
+  setTimeout(() => {
+    location.reload();
+  }, 2000);
+}
+</script>
+{% endblock %}

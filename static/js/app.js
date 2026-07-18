@@ -12,7 +12,6 @@ function initPinScreen() {
                 pin += btn.dataset.key;
                 boxes[pin.length - 1].value = btn.dataset.key;
                 errorEl.textContent = '';
-                // Auto-focus animation
                 if (pin.length < 4) {
                     boxes[pin.length].focus();
                 }
@@ -24,17 +23,20 @@ function initPinScreen() {
     });
 
     // Delete key
-    document.getElementById('delKey').addEventListener('click', () => {
-        if (isSubmitting) return;
-        if (pin.length > 0) {
-            boxes[pin.length - 1].value = '';
-            pin = pin.slice(0, -1);
-            errorEl.textContent = '';
+    const delKey = document.getElementById('delKey');
+    if (delKey) {
+        delKey.addEventListener('click', () => {
+            if (isSubmitting) return;
             if (pin.length > 0) {
-                boxes[pin.length - 1].focus();
+                boxes[pin.length - 1].value = '';
+                pin = pin.slice(0, -1);
+                errorEl.textContent = '';
+                if (pin.length > 0) {
+                    boxes[pin.length - 1].focus();
+                }
             }
-        }
-    });
+        });
+    }
 
     // Keyboard support
     document.addEventListener('keydown', (e) => {
@@ -55,57 +57,51 @@ function initPinScreen() {
 
     function submitPin(value) {
         isSubmitting = true;
-        // Disable all keys
         document.querySelectorAll('.key').forEach(k => k.style.opacity = '0.5');
-        
+
         fetch('/api/verify-pin', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ pin: value })
         })
-        .then(r => r.json())
-        .then(data => {
-            if (data.success) {
-                // Success animation
-                boxes.forEach(b => b.style.borderColor = '#4ade80');
-                setTimeout(() => {
-                    window.location = '/dashboard';
-                }, 300);
-            } else {
-                errorEl.textContent = '❌ Incorrect PIN. Try 1234 for this demo.';
-                // Shake animation
-                document.querySelector('.pin-boxes').style.animation = 'shake 0.3s ease-in-out';
-                setTimeout(() => {
-                    document.querySelector('.pin-boxes').style.animation = '';
-                }, 300);
-                // Reset
-                pin = '';
-                boxes.forEach(b => {
-                    b.value = '';
-                    b.style.borderColor = '';
-                });
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    boxes.forEach(b => b.style.borderColor = 'var(--positive)');
+                    setTimeout(() => {
+                        window.location = '/dashboard';
+                    }, 300);
+                } else {
+                    errorEl.textContent = 'Incorrect PIN. Please try again.';
+                    const pinBoxes = document.querySelector('.pin-boxes');
+                    pinBoxes.style.animation = 'shake 0.3s ease-in-out';
+                    setTimeout(() => { pinBoxes.style.animation = ''; }, 300);
+
+                    pin = '';
+                    boxes.forEach(b => {
+                        b.value = '';
+                        b.style.borderColor = '';
+                    });
+                    isSubmitting = false;
+                    document.querySelectorAll('.key').forEach(k => k.style.opacity = '1');
+                    boxes[0].focus();
+                }
+            })
+            .catch(() => {
+                errorEl.textContent = 'Network error. Please try again.';
                 isSubmitting = false;
                 document.querySelectorAll('.key').forEach(k => k.style.opacity = '1');
-                // Focus first box
-                boxes[0].focus();
-            }
-        })
-        .catch(() => {
-            errorEl.textContent = 'Network error. Please try again.';
-            isSubmitting = false;
-            document.querySelectorAll('.key').forEach(k => k.style.opacity = '1');
-        });
+            });
     }
 
-    // Focus first box on load
     if (boxes.length) {
         setTimeout(() => boxes[0].focus(), 100);
     }
 }
 
-// Add shake animation dynamically
-const style = document.createElement('style');
-style.textContent = `
+// Shake animation used on a failed PIN attempt
+const mzShakeStyle = document.createElement('style');
+mzShakeStyle.textContent = `
     @keyframes shake {
         0%, 100% { transform: translateX(0); }
         20% { transform: translateX(-10px); }
@@ -114,4 +110,4 @@ style.textContent = `
         80% { transform: translateX(6px); }
     }
 `;
-document.head.appendChild(style);
+document.head.appendChild(mzShakeStyle);

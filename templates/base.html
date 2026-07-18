@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-<title>{% block title %}Neptune Wealth{% endblock %}</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<title>{% block title %}MZ Advisory{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 {% set noauth_pages = ['signin', 'signup', 'signup_sent', 'pin_screen'] %}
@@ -16,8 +16,9 @@
   {% if show_sidebar %}
   <div class="desktop-sidebar">
     <div class="sidebar-brand">
-      <div class="sidebar-brand-name">Sakarwala Associate</div>
-      <div class="sidebar-brand-tag">Unearthing Opportunities</div>
+      <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="MZ Advisory" class="sidebar-logo-mark">
+      <div class="sidebar-brand-name">MZ Advisory</div>
+      <div class="sidebar-brand-tag">Think Investment, Think MZ</div>
     </div>
     <nav class="sidebar-nav">
       <a class="sidebar-nav-item {{ 'active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}">
